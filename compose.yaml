@@ -1,0 +1,36 @@
+name: hr-portable
+services:
+  dashboard:
+    build: .
+    ports: ["127.0.0.1:5000:5000"]
+    environment:
+      WORKSPACE_MANUAL_START: "true"
+      PROFILE_NAME: ${PROFILE_NAME:-Your Name}
+      PROFILE_EMAIL: ${PROFILE_EMAIL:-applicant@example.invalid}
+    volumes: ["workspace:/app/backend/data"]
+    depends_on: [search]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:5000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  finder:
+    build: .
+    command: ["node","../local-search/finder.cjs"]
+    ports: ["127.0.0.1:15061:15061"]
+    volumes: ["workspace:/app/backend/data"]
+    depends_on:
+      dashboard:
+        condition: service_healthy
+  search:
+    image: searxng/searxng:latest
+    environment:
+      SEARXNG_SECRET: ${SEARCH_SECRET:?Run setup first}
+    volumes: ["./settings.yml:/etc/searxng/settings.yml:ro"]
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama
+    volumes: ["models:/root/.ollama"]
+volumes:
+  workspace:
+  models:

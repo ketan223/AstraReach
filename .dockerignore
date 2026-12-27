@@ -1,0 +1,16 @@
+.env*
+*.pdf
+*.log
+**/node_modules/
+backend/data/*
+!backend/data/company_directory.js
+!backend/data/foreign_company_directory.js
+local-search/*.json
+!local-search/queries.json
+uploads/
+*.bak
+*.csv
+optional/*.enc
+contact-key.txt
+*.tmp
+.git

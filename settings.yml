@@ -1,0 +1,6 @@
+use_default_settings: true
+server:
+  limiter: false
+  bind_address: "0.0.0.0"
+search:
+  formats: [html, json]

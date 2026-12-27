@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hiring email finder</title>
+<style>body{background:#f3f6fa;color:#122942;font:16px/1.5 Segoe UI,sans-serif;margin:5% auto;width:min(92%,1040px)}section,article{padding:20px;background:white;border:1px solid #d9e0eb;border-radius:12px;margin:15px 0}form{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{flex:1}input,button{box-sizing:border-box;font:inherit;border-radius:7px;padding:10px;border:1px solid #c0cddd}input{display:block;width:100%;min-width:170px}button{background:#006b59;color:white;cursor:pointer}button:disabled{opacity:.55}a{color:#006b59}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto}h1{margin-bottom:0}p{margin:6px 0}article{overflow-wrap:anywhere}</style>
+<h1>Hiring email finder</h1><p>Local search · Eligible contacts sync to the campaign · Running campaigns can send automatically</p>
+<section><button id="auto">Auto search</button><p id="schedule"></p><p id="query"></p></section>
+<details><summary>Manual search</summary><section><form id="form"><label>Location<input name="place" required value="Mumbai" maxlength="80"></label><label>Role<input name="role" required value="Software developer intern" maxlength="100"></label><button>Run search</button><button name="pilot" value="true">Run Mumbai + India searches</button></form>
+<p>New contacts are added to your saved list.</p></section></details><section><strong id="progress"></strong><p id="issues" role="status"></p><a id="manualWeb" target="_blank" rel="noopener">Search manually in browser</a><pre id="logs"></pre></section>
+<a href="/contacts.csv">Download CSV</a> · <a href="http://search:8080/" target="_blank" rel="noopener">Open SearXNG</a>
+<p>Check the company, job location and application instructions on each source page. MX checks cover the domain only.</p><section><h2>Ministral 3 8B · Review only</h2><p id="aiStatus"></p><div id="aiRows"></div></section><div id="rows"></div>
+<script>
+const el=id=>document.getElementById(id)
+async function refresh(){
+ const s=await fetch('/status').then(r=>r.json())
+ el('auto').textContent=s.auto?'Pause auto search':'Resume auto search'
+ el('auto').dataset.action=s.auto?'off':'on'
+ el('schedule').textContent=s.auto?'Mumbai/MMR · Every 6 hours · '+(s.status==='Searching'?'Next run 6 hours after completion':'Next run '+new Date(s.nextRun).toLocaleString('en-IN')):'Automatic search paused'
+ el('query').textContent=s.status==='Searching'?(s.stopRequested?'Finishing current checks':s.currentQuery||'Preparing search'):''
+ el('progress').textContent=[s.status,(s.done||0)+'/'+(s.total||0)+' searches',(s.checked||0)+' domains reviewed',(s.rows.length-(s.initialCount??s.rows.length))+' new contacts',s.rows.length+' saved total',(s.contacted||0)+' previously contacted',(s.filtered||0)+' results filtered',(s.errors||0)+' failed searches'].join(' · ')
+ el('issues').textContent=(s.engineIssues||[]).length?'Skipped for this scan: '+s.engineIssues.join(' · '):' '
+ el('manualWeb').href='https://www.google.com/search?q='+encodeURIComponent(s.currentQuery||'Mumbai software developer careers hiring')
+ el('logs').textContent=s.logs.slice(0,50).join('\n')
+ document.querySelectorAll('form button').forEach(b=>b.disabled=s.status==='Searching')
+ el('aiStatus').textContent=(s.modelQueries||0)+' local AI queries · '+(s.googleResults||0)+' Google results · '+(s.aiPending||0)+' pending · '+(s.aiErrors||0)+' errors · '+(s.aiRows||[]).length+' comparisons'
+ el('aiRows').replaceChildren(...(s.aiRows||[]).map(item=>{
+ const a=document.createElement('article')
+ a.textContent=[item.domain,item.source,item.email,item.result,item.role,item.city,item.quote].filter(Boolean).join(' · ')
+ if(item.url){const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener';link.textContent=' View source';a.append(link)}
+ return a
+ }))
+ const groups=[]
+ for(const eligible of [false,true]){
+ const entries=s.rows.filter(r=>Boolean(r.lead)===eligible)
+ const heading=document.createElement('h2')
+ heading.textContent=(eligible?'Eligible for campaign':'Review manually')+' ('+entries.length+')'
+ groups.push(heading)
+ groups.push(...entries.map(r=>{
+ const box=document.createElement('article'),link=document.createElement('a'),line=document.createElement('p')
+ link.href=r.url;link.rel='noopener';link.target='_blank';link.textContent=r.domain+' · '+r.email
+ line.textContent=(r.review||"Review pending")+" · "+r.evidence;box.append(link,line);return box
+ }))
+ }
+ el('rows').replaceChildren(...groups)
+}
+el('auto').onclick=async()=>{
+ const r=await fetch('/auto',{method:'POST',headers:{'X-Auto':el('auto').dataset.action}})
+ if(!r.ok)alert(await r.text())
+ await refresh()
+}
+el('form').onsubmit=async e=>{
+ e.preventDefault()
+ const params=new URLSearchParams(new FormData(e.target))
+ params.set('pilot',String(e.submitter.name==='pilot'))
+ const r=await fetch('/run',{method:'POST',headers:{'X-Finder-Query':params.toString()}})
+ if(!r.ok)alert(await r.text())
+ await refresh()
+}
+refresh();setInterval(()=>refresh().catch(()=>el('progress').textContent='Finder offline. Double-click Docker Compose.'),3000)
+</script></html>
