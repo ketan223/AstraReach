@@ -783,6 +783,14 @@ Your Name
               <label for="manualEmails">HR Recipient List</label>
               <span class="valid-count-pill">Detected: <strong id="manualDetectedCount">0</strong> emails</span>
             </div>
+            <label for="contactCsv">Import contacts CSV (company,email or email)</label>
+            <input id="contactCsv" type="file" accept=".csv,text/csv">
+            <div class="manual-actions">
+              <label>Rows per batch <input type="number" id="csvSize" value="50" min="1" max="500"></label>
+              <label>Batch <input type="number" id="csvPage" min="1" value="1"></label>
+              <button type="button" id="csvLoad" class="btn-tiny" disabled>Preview batch</button>
+            </div>
+            <p id="csvInfo" role="status">Import only previews contacts. Review before sending.</p>
             <textarea id="manualEmails" rows="12" placeholder="e.g.&#10;recruiter@company.com&#10;hr.lead@startup.io, talent@enterprise.com"></textarea>
           </div>
           <div class="manual-actions">

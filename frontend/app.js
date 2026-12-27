@@ -1066,6 +1066,57 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+
+  const csvFile = document.getElementById('contactCsv');
+  const csvInfo = document.getElementById('csvInfo');
+  const csvLoad = document.getElementById('csvLoad');
+  const csvSize = document.getElementById('csvSize');
+  const csvPage = document.getElementById('csvPage');
+  let csvAddresses = [];
+  csvFile.addEventListener('change', async () => {
+    csvAddresses = [];
+    csvLoad.disabled = true;
+    csvPage.value = 1;
+    const file = csvFile.files[0];
+    if (!file) return;
+    try {
+      const raw = await file.text();
+      if (file !== csvFile.files[0]) return;
+      const lines = raw.trim().split(/\r?\n/);
+      if (!/^(company,)?email$/i.test(lines[0].replaceAll('"', '').trim())) {
+        throw new Error('Expected CSV header company,email or email.');
+      }
+      const addresses = new Set();
+      let skipped = 0;
+      for (const line of lines.slice(1)) {
+        const address = line.slice(line.lastIndexOf(',') + 1).trim().replace(/^"|"$/g, '').toLowerCase();
+        if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(address)) addresses.add(address);
+        else skipped++;
+      }
+      csvAddresses = [...addresses];
+      csvInfo.textContent = addresses.size + ' unique addresses, ' + skipped + ' invalid rows. Choose a batch to preview.';
+      csvLoad.disabled = !addresses.size;
+    } catch (error) {
+      csvInfo.textContent = error.message;
+    }
+  });
+
+  csvLoad.addEventListener('click', () => {
+    const size = csvSize.valueAsNumber;
+    const page = csvPage.valueAsNumber;
+    if (!csvSize.checkValidity() || !Number.isInteger(size) || size < 1) {
+      return showToast('Choose 1 to 500 rows.', 'error');
+    }
+    const pages = Math.ceil(csvAddresses.length / size);
+    if (!Number.isInteger(page) || page < 1 || page > pages) {
+      return showToast('Choose a batch between 1 and ' + pages, 'error');
+    }
+    const start = (page - 1) * size;
+    manualEmails.value = csvAddresses.slice(start, start + size).join('\n');
+    updateManualDetectedCount();
+    csvInfo.textContent = 'Batch ' + page + ' of ' + pages + ' · Rows ' + (start + 1) + '–' + Math.min(start + size, csvAddresses.length) + ' of ' + csvAddresses.length + '. Review before sending.';
+  });
+
   manualEmails.addEventListener('input', updateManualDetectedCount);
 
   cleanManualBtn.addEventListener('click', () => {
