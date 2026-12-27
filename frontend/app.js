@@ -1105,7 +1105,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const size = csvSize.valueAsNumber;
     const page = csvPage.valueAsNumber;
     if (!csvSize.checkValidity() || !Number.isInteger(size) || size < 1) {
-      return showToast('Choose 1 to 500 rows.', 'error');
+      return showToast('Choose 1 to 700 rows.', 'error');
     }
     const pages = Math.ceil(csvAddresses.length / size);
     if (!Number.isInteger(page) || page < 1 || page > pages) {

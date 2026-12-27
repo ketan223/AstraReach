@@ -36,4 +36,4 @@ The output contacted.csv is for reference. A sent record does not establish deli
 
 ## CSV batches
 
-Open Manual Raw Emails and pick the entire CSV once. Use company,email or email as the header, with one address per line in the final column. Duplicate addresses are removed within the file. Choose a batch number and click Preview batch. This replaces the draft recipients with that batch. Review before sending. Increment the batch number for the next group. Re-select the file after refreshing. Preview does not write to history or start sending.
+Open Manual Raw Emails and pick the entire CSV once. Use company,email or email as the header, with one address per line in the final column. Duplicate addresses are removed within the file. The default and maximum batch size is 700 addresses. Choose a batch number and click Preview batch. This replaces the draft recipients with that batch. Review before sending. Increment the batch number for the next group. Re-select the file after refreshing. Preview does not write to history or start sending.
