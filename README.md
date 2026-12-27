@@ -1,21 +1,30 @@
 # Resume Blaster — Job Search & Outreach Workspace
 
-## First time on your laptop? Start here
+## Install on a new laptop
 
-**[Download the portable ZIP](https://github.com/ketan223/mail/archive/refs/heads/portable.zip)** for a fresh workspace with empty contacts, senders and sent history.
+**[Download the portable ZIP](https://github.com/ketan223/mail/archive/refs/heads/portable.zip)** for a fresh workspace. Each installation starts with empty contacts, sender accounts and sent history. The default **Code → Download ZIP** on `main` gives you the development version.
 
-1. Install and open Docker Desktop with Linux containers.
-2. Extract the ZIP. On Windows, open the extracted folder and double-click **Start.cmd**. The first build needs internet and may take several minutes.
-3. Open [Dashboard](http://127.0.0.1:5000/) once startup finishes. Follow the [personal setup instructions](https://github.com/ketan223/mail/blob/portable/README.md#personal-setup) to configure your own profile, sender and résumé.
+### Windows quick start
 
-**Using Git?** The default clone opens `main`. For a fresh installation, open a terminal in a new folder and run:
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), open it and wait for the Linux engine to start.
+2. Right-click the downloaded ZIP, choose **Extract All**, then open the folder containing **Start.cmd**.
+3. Double-click **Start.cmd**. Keep the terminal open while Docker downloads and builds the services. The first run needs internet and can take several minutes.
+4. The [dashboard](http://127.0.0.1:5000/) opens automatically. Follow [Personal setup](https://github.com/ketan223/mail/blob/portable/README.md#personal-setup) before sending your first email.
+
+For future sessions, open Docker Desktop and double-click **Start.cmd** in the same folder. If the services are already running, open the dashboard directly. The [hiring email finder](http://127.0.0.1:15061/) runs alongside it.
+
+### Clone with Git
+
+To get the portable version from a terminal, run:
 
 ```sh
 git clone --branch portable --single-branch https://github.com/ketan223/mail.git mail-portable
 cd mail-portable
 ```
 
-On Windows, double-click **Start.cmd** in `mail-portable`. For [macOS and Linux](https://github.com/ketan223/mail/blob/portable/README.md#macos-and-linux), use the Docker Compose instructions.
+On Windows, open **Start.cmd** in that folder. On [macOS and Linux](https://github.com/ketan223/mail/blob/portable/README.md#macos-and-linux), use Docker Compose.
+
+## Project overview
 
 A self-hosted job application and recruiter outreach workspace for technology internships, early-career roles, remote opportunities and company hiring drives. It combines live opportunity discovery with Gmail outreach, response tracking and application management in one dashboard.
 
