@@ -1,5 +1,22 @@
 # Resume Blaster — Job Search & Outreach Workspace
 
+## First time on your laptop? Start here
+
+**[Download the portable ZIP](https://github.com/ketan223/mail/archive/refs/heads/portable.zip)** for a fresh workspace with empty contacts, senders and sent history.
+
+1. Install and open Docker Desktop with Linux containers.
+2. Extract the ZIP. On Windows, open the extracted folder and double-click **Start.cmd**. The first build needs internet and may take several minutes.
+3. Open [Dashboard](http://127.0.0.1:5000/) once startup finishes. Follow the [personal setup instructions](https://github.com/ketan223/mail/blob/portable/README.md#personal-setup) to configure your own profile, sender and résumé.
+
+**Using Git?** The default clone opens `main`. For a fresh installation, open a terminal in a new folder and run:
+
+```sh
+git clone --branch portable --single-branch https://github.com/ketan223/mail.git mail-portable
+cd mail-portable
+```
+
+On Windows, double-click **Start.cmd** in `mail-portable`. For [macOS and Linux](https://github.com/ketan223/mail/blob/portable/README.md#macos-and-linux), use the Docker Compose instructions.
+
 A self-hosted job application and recruiter outreach workspace for technology internships, early-career roles, remote opportunities and company hiring drives. It combines live opportunity discovery with Gmail outreach, response tracking and application management in one dashboard.
 
 ## What the application does
