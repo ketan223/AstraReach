@@ -4,6 +4,7 @@ services:
     build: .
     ports: ["127.0.0.1:5000:5000"]
     environment:
+      FINDER_URL: http://finder:15061
       WORKSPACE_MANUAL_START: "true"
       PROFILE_NAME: ${PROFILE_NAME:-Your Name}
       PROFILE_EMAIL: ${PROFILE_EMAIL:-applicant@example.invalid}
@@ -17,7 +18,7 @@ services:
   finder:
     build: .
     command: ["node","../local-search/finder.cjs"]
-    ports: ["127.0.0.1:15061:15061"]
+    expose: ["15061"]
     volumes: ["workspace:/app/backend/data"]
     depends_on:
       dashboard:

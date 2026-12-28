@@ -25,7 +25,7 @@ const sentLogManager = require('./services/sentLogManager');
 const { sanitizeApexDomain } = require('./services/leadDeduplicator');
 const outreach = require('./services/outreachDeduplication');
 const referralRerouteService = require('./services/referralRerouteService');
-const tataTrustWatcher = require('./services/tataTrustWatcher');
+const finderProxy = require('./services/finderProxy');
 const { getAccounts: getSenderAccounts, getRotationAccounts, addAccount, updateLimit, setPaused, removeAccount, requireActiveSender, requireAvailableSender,
   markGmailLimited, isGmailDailyLimit, campaignLimits, reserveSender, nextRotationSender,
   dailyLimit: validateSenderLimit, MAX_DAILY_LIMIT, NEW_DAILY_LIMIT } = require('./services/senderAccounts');
@@ -172,6 +172,7 @@ app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
 // Serve frontend statically
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, '../frontend/auth.html'), { cacheControl: false }));
+app.use('/hiring-finder', finderProxy);
 app.use(express.static(path.join(__dirname, '../frontend')));
 
 // Nodemailer Transporter connection pool
@@ -3404,45 +3405,6 @@ app.post('/api/referrals/dispatch', async (req, res) => {
   }
 });
 
-// ---------------- TATA TRUST WATCHER ENDPOINTS ----------------
-app.get('/api/tata-trust/status', (req, res) => {
-  try {
-    const status = tataTrustWatcher.getStatus();
-    res.json(status);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.post('/api/tata-trust/ack', (req, res) => {
-  try {
-    const { id = 'all' } = req.body;
-    const result = tataTrustWatcher.acknowledgeReply(id);
-    res.json({ success: true, status: result });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.post('/api/tata-trust/sync', async (req, res) => {
-  try {
-    const result = await tataTrustWatcher.syncTataTrust();
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.post('/api/tata-trust/open', (req, res) => {
-  try {
-    const account = req.body.account || (process.env.PROFILE_EMAIL || 'applicant@example.invalid');
-    const result = tataTrustWatcher.openInEmailClient(account);
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // ---------------- GMAIL INBOX BOUNCE & GHOST PURGE ENDPOINTS ----------------
 // Helper to get active default account
 const getDefaultSenderAccount = () => (getSenderAccounts().find(a => a.active) || {}).user || '';
@@ -4314,6 +4276,8 @@ app.use((err, req, res, next) => {
 });
 
 // Fallback to frontend index.html
+app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API endpoint' }));
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
@@ -4400,16 +4364,6 @@ async function runPeriodicInboxSync(reason = '5-min cycle') {
         console.warn('[AUTO-SYNC] Referral reroute notice:', refErr.message);
       }
 
-      // 🌟 TATA TRUST SPECIAL VIP WATCHER
-      try {
-        const tataRes = await tataTrustWatcher.syncTataTrust();
-        if (tataRes && tataRes.newItemsCount > 0) {
-          console.log(`🚨🚨🚨 [TATA TRUST ALERT] ${tataRes.newItemsCount} NEW TATA TRUST REPLY DETECTED AND STORED!`);
-          campaignEngine.addLiveLog('TATA_ALERT', `🚨 [VIP ALERT] Brand new reply received from Tata Trust! Stored in database & popup queued.`, 'error');
-        }
-      } catch (tataErr) {
-        console.warn('[AUTO-SYNC] Tata Trust check notice:', tataErr.message);
-      }
     }
   } catch (err) {
     console.warn(`[AUTO-SYNC] Warning: ${err.message}`);

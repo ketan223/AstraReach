@@ -5,7 +5,7 @@
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it. Wait for the Docker engine to be ready. Internet access is needed for the first build.
 2. Download the [portable ZIP](https://github.com/ketan223/AstraReach/archive/refs/heads/portable.zip). Right-click it, select **Extract All**, and open the folder containing `Start.cmd` and `compose.yaml`.
 3. Double-click `Start.cmd`. Keep the terminal open until the build finishes. The first launch can take several minutes.
-4. Open the [main dashboard](http://127.0.0.1:5000/) and the [HR Email Finder](http://127.0.0.1:15061/). Start.cmd opens the main dashboard automatically. Open the Finder link separately.
+4. Open the [main dashboard](http://127.0.0.1:5000/) and the **HR Email Finder** in the dashboard sidebar. Start.cmd opens the dashboard automatically. Select HR Email Finder in the sidebar.
 
 Each installation has its own Docker volume and starts with empty sender accounts and sent history. Search results depend on the availability of public websites and search engines.
 
@@ -34,7 +34,7 @@ Run Start.cmd again. In the main dashboard, click **+ Add sender** and enter you
 
 ## Search for companies
 
-Open the HR Email Finder at http://127.0.0.1:15061/ and run a search. SearXNG searches public web pages and the Finder checks company careers pages for published hiring contacts. Review the source URLs and results before using them. Search providers may throttle or block requests.
+Open the dashboard, select **HR Email Finder** in the sidebar, and run a search. SearXNG searches public web pages and the Finder checks company careers pages for published hiring contacts. Review the source URLs and results before using them. Search providers may throttle or block requests.
 
 ## Optional Mistral AI
 
@@ -56,7 +56,7 @@ test -f .env || (umask 077 && echo "SEARCH_SECRET=$(openssl rand -hex 32)" > .en
 docker compose up -d --build --wait
 ```
 
-Open both dashboard links above. Follow the personal setup instructions for your own account.
+Open the dashboard and select **HR Email Finder** in the sidebar. Follow the personal setup instructions for your own account.
 
 ## Stop and troubleshoot
 

@@ -203,7 +203,7 @@ function schedule(){
 }
 http.createServer((req,res)=>{
   const send=(status,type,value)=>{res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(value)}
-  if(req.headers.host!=='127.0.0.1:15061')return send(403,'text/plain','Local access only')
+  if(req.headers.host!==('127.0.0.1:'+(process.env.FINDER_PUBLIC_PORT||'15061')))return send(403,'text/plain','Local access only')
   if(req.url==='/status')return send(200,'application/json',JSON.stringify({service:'hr-local-finder',...state}))
   if(req.url==='/')return send(200,'text/html',fs.readFileSync(path.join(__dirname,'finder.html')))
   if(req.url==='/contacts.csv'){
@@ -212,7 +212,7 @@ http.createServer((req,res)=>{
     res.setHeader('Content-Disposition','attachment; filename=contacts.csv')
     return send(200,'text/csv','\uFEFF'+[fields,...state.rows.map(r=>fields.map(k=>r[k]))].map(row=>row.map(quote).join(',')).join('\r\n'))
   }
-  if(req.method==='POST' && req.url==='/auto' && req.headers.origin==='http://127.0.0.1:15061'){
+  if(req.method==='POST' && req.url==='/auto' && req.headers.origin===('http://127.0.0.1:'+(process.env.FINDER_PUBLIC_PORT||'15061'))){
     state.auto=req.headers['x-auto']==='on'
     state.stopRequested=!state.auto && state.status==='Searching' && state.automatic
     if(state.auto)state.nextRun=Date.now()
@@ -220,7 +220,7 @@ http.createServer((req,res)=>{
     schedule()
     return send(200,'text/plain','Saved')
   }
-  if(req.method==='POST' && req.url==='/run' && req.headers.origin==='http://127.0.0.1:15061'){
+  if(req.method==='POST' && req.url==='/run' && req.headers.origin===('http://127.0.0.1:'+(process.env.FINDER_PUBLIC_PORT||'15061'))){
     if(state.status==='Searching')return send(409,'text/plain','Already running')
     const params=new URLSearchParams(req.headers['x-finder-query']||'')
     const place=params.get('place')?.trim(),role=params.get('role')?.trim()

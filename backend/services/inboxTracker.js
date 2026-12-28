@@ -17,7 +17,6 @@ const RESPONSES_FILE = path.join(DATA_DIR, 'inbox_responses.json');
 const { extractDeliveryFailures, isDeliveryDaemon } = require('./deliveryNotices');
 const { recordDeliveryFailures } = require('./recordDeliveryFailure');
 const sentLogManager = require('./sentLogManager');
-const tataTrustWatcher = require('./tataTrustWatcher');
 const { mergeInboxSnapshot } = require('./inboxSnapshot');
 
 function getInboxAccounts() {
@@ -203,24 +202,7 @@ async function processAccountRawMessages(rawMessages, domainToCompanyMap, emailT
       bodySnippet
     });
 
-    // CRITICAL: TATA TRUST SPECIAL WATCHER & INTERCEPTOR
-    const isTataTrust = tataTrustWatcher.isTataTrustEmail({
-      senderEmail,
-      senderName,
-      subject,
-      bodyText
-    });
-
-    if (isTataTrust) {
-      classificationResult.category = 'genuine';
-      classificationResult.classification = 'INTERVIEW_SHORTLIST';
-      classificationResult.tag = '🚨 TATA TRUST OFFICIAL';
-      classificationResult.tagType = 'interview';
-      classificationResult.priority = 'CRITICAL';
-      classificationResult.reason = 'Tata Trust official communication / grant / scholarship reply';
-    }
-
-    if (!isTataTrust && (classificationResult.category === 'bounce' || isDeliveryDaemon(senderEmail))) {
+    if (classificationResult.category === 'bounce' || isDeliveryDaemon(senderEmail)) {
       bouncesDetected++;
       const failures = extractDeliveryFailures({
         from: senderEmail, subject, text: bodyText, raw: rawBuf.toString('utf8'),
@@ -235,8 +217,8 @@ async function processAccountRawMessages(rawMessages, domainToCompanyMap, emailT
       continue;
     }
 
-    // Ignore marketing newsletters (NEVER ignore Tata Trust)
-    if (!isTataTrust && (marketingDomains.has(senderDomain) || /jobleads|linkedin|unstop|devpost/i.test(senderDomain) || /jobleads/i.test(senderName) || senderEmail.includes('noreply@linkedin.com') || senderEmail.includes('jobalerts-noreply'))) {
+    // Ignore marketing newsletters
+    if ((marketingDomains.has(senderDomain) || /jobleads|linkedin|unstop|devpost/i.test(senderDomain) || /jobleads/i.test(senderName) || senderEmail.includes('noreply@linkedin.com') || senderEmail.includes('jobalerts-noreply'))) {
       continue;
     }
 
@@ -251,9 +233,7 @@ async function processAccountRawMessages(rawMessages, domainToCompanyMap, emailT
         matchedCompany = subCompM[1].replace(/Application|Software|Intern|AI|Engineering/gi, '').trim();
       }
     }
-    if (isTataTrust) {
-      matchedCompany = 'Tata Trusts';
-    } else if (!matchedCompany) {
+    if (!matchedCompany) {
       const domainBase = senderDomain.split('.')[0];
       if (domainBase) {
         matchedCompany = domainBase.charAt(0).toUpperCase() + domainBase.slice(1);
@@ -261,7 +241,7 @@ async function processAccountRawMessages(rawMessages, domainToCompanyMap, emailT
     }
 
     // Application relatedness check
-    const isApplicationRelated = isTataTrust ||
+    const isApplicationRelated =
                                  /Application|Intern|Software|Developer|Full\s*Stack|AI|Candidate|Interview|Hiring|Opportunity|Next\s*step|Assessment|Job\s*Application/i.test(subject) ||
                                  /Application|Intern|Software|Developer|Full\s*Stack|AI|Candidate|Interview|Hiring|Opportunity|Assessment|CTC|Notice\s*Period/i.test(bodySnippet) ||
                                  domainToCompanyMap.has(senderDomain) ||
@@ -305,11 +285,6 @@ async function processAccountRawMessages(rawMessages, domainToCompanyMap, emailT
       inReplyTo,
       gmailSearchUrl: `https://mail.google.com/mail/?authuser=${encodeURIComponent(acc.user)}#search/${encodeURIComponent(senderEmail)}`
     };
-
-    if (isTataTrust) {
-      item.isTataTrust = true;
-      tataTrustWatcher.recordReply(item);
-    }
 
     if (item.category === 'genuine') {
       genuineList.push(item);

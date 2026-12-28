@@ -1962,6 +1962,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const opportunitiesView = document.getElementById('opportunitiesView');
   const autoGoToInboxBtn = document.getElementById('autoGoToInboxBtn');
 
+  const finderView = document.getElementById('finderView');
+  const modeFinderBtn = document.getElementById('modeFinderBtn');
   const workspaceButtons = document.querySelectorAll('.header-mode-nav .mode-tab-btn');
   const workspaceMenuBtn = document.getElementById('workspaceMenuBtn');
   const workspaceViewName = document.getElementById('workspaceViewName');
@@ -2018,6 +2020,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Helper: hide all views
   function hideAllViews() {
+    finderView?.classList.add('hidden');
+    modeFinderBtn?.classList.remove('active');
     followUpsView.classList.add('hidden');
     if (autonomousView) autonomousView.classList.add('hidden');
     if (manualWorkspaceGrid) manualWorkspaceGrid.classList.add('hidden');
@@ -2070,6 +2074,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (modeForeignBtn) modeForeignBtn.classList.add('active');
       if (foreignView) foreignView.classList.remove('hidden');
       loadForeignCompanies();
+    } else if (mode === 'finder') {
+      modeFinderBtn?.classList.add('active');
+      finderView?.classList.remove('hidden');
+      const frame = document.getElementById('finderFrame');
+      if (frame && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
     } else if (mode === 'opportunities') {
       if (modeOpportunitiesBtn) modeOpportunitiesBtn.classList.add('active');
       if (opportunitiesView) opportunitiesView.classList.remove('hidden');
@@ -2086,6 +2095,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (modeInboxBtn) modeInboxBtn.addEventListener('click', () => switchToMode('inbox'));
   if (modeBouncesBtn) modeBouncesBtn.addEventListener('click', () => switchToMode('bounces'));
   if (modeForeignBtn) modeForeignBtn.addEventListener('click', () => switchToMode('foreign'));
+  modeFinderBtn?.addEventListener('click', () => switchToMode('finder'));
   if (modeOpportunitiesBtn) modeOpportunitiesBtn.addEventListener('click', () => switchToMode('opportunities'));
   if (autoGoToInboxBtn) autoGoToInboxBtn.addEventListener('click', () => switchToMode('inbox'));
 
@@ -3051,136 +3061,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =====================================================
-  // 🌟 TATA TRUST SPECIAL VIP WATCHER & POPUP ENGINE
   // =====================================================
-  let tataAlertedIds = readStoredIds('tataAlertedIds');
 
-  function saveTataAlerted() {
-    rememberIds('tataAlertedIds', tataAlertedIds);
-  }
-
-  async function checkTataTrustStatus() {
-    try {
-      const res = await fetch(`${API_BASE}/api/tata-trust/status`);
-      const data = await res.json();
-      if (!res.ok || !Array.isArray(data.allReplies)) return;
-      const cutoff = popupCutoff('tata');
-
-      // Update nav badge
-      const badge = document.getElementById('navTataTrustBadge');
-      if (badge) {
-        if (data.unreadCount > 0) {
-          badge.textContent = String(data.unreadCount);
-          badge.className = 'mode-tab-pill';
-        } else {
-          badge.textContent = `${(data.allReplies || []).length} Stored`;
-          badge.className = 'mode-tab-pill nav-hidden-count';
-        }
-      }
-
-      // Check if new unacknowledged reply exists
-      if (data.hasNewReply && data.latestReply && recentPopupMail(data.latestReply, cutoff)) {
-        const reply = data.latestReply;
-        const uid = reply.id || (reply.senderEmail + '_' + reply.subject);
-        if (!tataAlertedIds.has(uid)) {
-          tataAlertedIds.add(uid);
-          saveTataAlerted();
-          showTataTrustPopup(reply, (data.allReplies || []).length);
-        }
-      }
-    } catch (e) {}
-  }
-
-  function showTataTrustPopup(reply, totalCount = 1) {
-    const modal = document.getElementById('tataTrustModal');
-    if (!modal) return;
-
-    // Populate fields
-    const senderEl = document.getElementById('tataModalSender');
-    const dateEl = document.getElementById('tataModalDate');
-    const subjectEl = document.getElementById('tataModalSubject');
-    const accountEl = document.getElementById('tataModalAccount');
-    const snippetEl = document.getElementById('tataModalSnippet');
-    const totalBadge = document.getElementById('tataModalTotalBadge');
-    const openGmailBtn = document.getElementById('tataOpenGmailBtn');
-
-    if (senderEl) senderEl.textContent = `${reply.senderName || 'Tata Trust'} <${reply.senderEmail || ''}>`;
-    if (dateEl) dateEl.textContent = reply.date || new Date().toLocaleString();
-    if (subjectEl) subjectEl.textContent = reply.subject || '(No Subject)';
-    const account = receivedInbox(reply);
-    if (accountEl) accountEl.textContent = account || 'Receiving inbox unavailable';
-    if (snippetEl) snippetEl.textContent = reply.bodySnippet || reply.bodyText || 'No text snippet available.';
-    if (totalBadge) totalBadge.textContent = `${totalCount} Stored Repl${totalCount === 1 ? 'y' : 'ies'}`;
-    if (openGmailBtn) {
-      const gmail = vipGmailUrl(reply, account);
-      openGmailBtn.style.display = gmail ? 'inline-flex' : 'none';
-      if (gmail) openGmailBtn.href = gmail;
-      else openGmailBtn.removeAttribute('href');
-    }
-
-    // Play loud audio alert
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.type = 'triangle';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.4, ctx.currentTime + i * 0.2);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.2 + 0.35);
-        osc.start(ctx.currentTime + i * 0.2);
-        osc.stop(ctx.currentTime + i * 0.2 + 0.35);
-      });
-    } catch (e) {}
-
-    // Browser notification
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(`🚨 TATA TRUST SE REPLY AAYA!`, {
-        body: `Subject: ${reply.subject}\nFrom: ${reply.senderName || 'Tata Trust'}\nReceived in: ${account || 'Receiving inbox unavailable'}`,
-        icon: '/favicon.ico'
-      });
-    }
-
-    modal.classList.remove('hidden');
-  }
-
-  // Event listeners for Tata Trust modal
-  document.getElementById('closeTataTrustModalBtn')?.addEventListener('click', () => {
-    document.getElementById('tataTrustModal')?.classList.add('hidden');
-  });
-
-  document.getElementById('tataAckBtn')?.addEventListener('click', async () => {
-    try {
-      await fetch(`${API_BASE}/api/tata-trust/ack`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: 'all' })
-      });
-    } catch(e) {}
-    document.getElementById('tataTrustModal')?.classList.add('hidden');
-    checkTataTrustStatus();
-  });
-
-  document.getElementById('modeTataTrustBtn')?.addEventListener('click', async () => {
-    try {
-      const res = await fetch(`${API_BASE}/api/tata-trust/status`);
-      const data = await res.json();
-      if (!res.ok) throw new Error('Unable to load Tata Trust replies');
-      if (data.latestReply) {
-        showTataTrustPopup(data.latestReply, (data.allReplies || []).length);
-      } else {
-        showToast('No Tata Trust replies yet.', 'info');
-      }
-    } catch(e) {
-      showToast('Could not load Tata Trust replies.', 'error');
-    }
-  });
-
-  // Start polling Tata Trust status every 10 seconds
-  setInterval(checkTataTrustStatus, 10000);
-  setTimeout(checkTataTrustStatus, 2000);
   // =====================================================
 
   function renderInboxView(data) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resume Blaster | HR Outreach Automation</title>
+  <title>AstraReach | Career Workspace</title>
   <link rel="stylesheet" href="styles.css?v=7.4">
   <link rel="stylesheet" href="workspace.css?v=14">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,10 +12,10 @@
 </head>
 <body>
   <div class="app-layout">
-    <aside class="workspace-sidebar" aria-label="Resume Blaster">
+    <aside class="workspace-sidebar" aria-label="AstraReach">
       <div class="header-brand">
         <span class="brand-mark" aria-hidden="true"><span></span></span>
-        <span class="brand-title">Resume Blaster</span>
+        <span class="brand-title">AstraReach</span>
       </div>
       <nav id="workspaceNavigation" class="header-mode-nav" aria-label="Workspace views">
         <span class="nav-section-label">Outreach</span>
@@ -52,10 +52,9 @@
           <span class="mode-tab-label">Opportunity Radar</span>
           <span class="mode-tab-pill nav-hidden-count" id="navOppCountBadge"></span>
         </button>
-        <button type="button" id="modeTataTrustBtn" class="mode-tab-btn" aria-controls="tataTrustModal" aria-haspopup="dialog">
-          <span class="workspace-nav-icon" aria-hidden="true">☆</span>
-          <span class="mode-tab-label">Tata Trust</span>
-          <span class="mode-tab-pill nav-hidden-count" id="navTataTrustBadge"></span>
+        <button type="button" id="modeFinderBtn" class="mode-tab-btn" aria-controls="finderView">
+          <span class="workspace-nav-icon" aria-hidden="true">⌕</span>
+          <span class="mode-tab-label">HR Email Finder</span>
         </button>
       </nav>
     </aside>
@@ -159,7 +158,10 @@
         </header>
         <div class="multi-sender-list" id="autoSenderListContainer"></div>
       </section>
-      <section class="auto-card auto-sender-card"><header class="auto-card-header"><div><h2>Local hiring search</h2><p>Find published hiring contacts and review sources. Start with Docker Compose.</p></div><a class="btn-subtle" href="http://127.0.0.1:15061/" target="_blank" rel="noopener">Find HR emails</a></header></section>
+      <section class="auto-card auto-sender-card">
+        <header class="auto-card-header"><div><h2>Local hiring search</h2><p>Find published hiring contacts and review sources.</p></div>
+          <button type="button" class="btn-subtle" data-mode="finder">Open HR Email Finder</button></header>
+      </section>
       <section class="auto-card auto-sender-card tavily-usage-card" aria-labelledby="tavilyUsageHeading">
         <header class="auto-card-header">
           <div><h2 id="tavilyUsageHeading">Tavily API usage</h2><p id="tavilyUsageSummary" aria-live="polite">Loading local usage history…</p></div>
@@ -1523,6 +1525,10 @@ Your Name
   <!-- ===================== END FOREIGN TARGETS VIEW ===================== -->
 
   <!-- ===================== OPPORTUNITY RADAR VIEW (CLAUDE DESIGN SYSTEM) ===================== -->
+  <main id="finderView" class="follow-ups-view hidden" aria-labelledby="finderHeading">
+    <div class="workspace-page-heading"><h1 id="finderHeading">HR Email Finder</h1><p>Search company careers pages and review published hiring contacts.</p></div>
+    <iframe id="finderFrame" title="HR Email Finder" data-src="/hiring-finder/" style="width:100%;height:75vh;min-height:480px;border:1px solid #64748b55;border-radius:12px"></iframe>
+  </main>
   <div id="opportunitiesView" class="opportunities-view hidden">
     <div class="opportunities-view-container">
 
@@ -1698,53 +1704,6 @@ Your Name
       <a class="btn-primary" id="vipAlertGmail" target="_blank" rel="noopener noreferrer" hidden>Open in Gmail ↗</a>
     </div>
   </dialog>
-
-  <!-- ===================== TATA TRUST PRIORITY ALERT MODAL ===================== -->
-  <div id="tataTrustModal" class="modal-overlay hidden" style="z-index: 99999;">
-    <div class="modal-dialog tata-trust-dialog" style="max-width: 650px; border: 2px solid #f59e0b; box-shadow: 0 0 35px rgba(245, 158, 11, 0.45); background: #0f172a; border-radius: 12px; overflow: hidden;">
-      <div class="modal-header" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.1)); border-bottom: 1px solid rgba(245, 158, 11, 0.3); padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div class="modal-icon" style="font-size: 2rem;">🌟</div>
-          <div>
-            <h3 style="color: #f59e0b; font-size: 1.25rem; font-weight: 700; margin: 0; letter-spacing: 0.5px;">🚨 TATA TRUST REPLY DETECTED!</h3>
-            <p class="modal-subtitle" style="color: #cbd5e1; margin: 4px 0 0 0; font-size: 0.85rem;">Direct official communication from Tata Trusts detected & safely stored in database.</p>
-          </div>
-        </div>
-        <button type="button" class="modal-close-btn" id="closeTataTrustModalBtn" style="color: #cbd5e1; background: none; border: none; font-size: 1.5rem; cursor: pointer;">✕</button>
-      </div>
-      <div class="modal-body" style="padding: 20px;">
-        <div style="background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; color: #94a3b8;">
-            <span><strong>From:</strong> <span id="tataModalSender" style="color: #38bdf8;">--</span></span>
-            <span id="tataModalDate">--</span>
-          </div>
-          <div style="margin-bottom: 8px; font-size: 0.95rem; color: #f8fafc;">
-            <strong>Subject:</strong> <span id="tataModalSubject" style="color: #fbbf24; font-weight: 600;">--</span>
-          </div>
-          <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 12px;">
-            <strong>Received In Account:</strong> <span id="tataModalAccount" style="color: #a78bfa;">--</span>
-          </div>
-          <div style="border-top: 1px solid rgba(148, 163, 184, 0.15); padding-top: 12px;">
-            <div style="font-size: 0.8rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px;">Message Preview:</div>
-            <div id="tataModalSnippet" style="color: #e2e8f0; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; max-height: 200px; overflow-y: auto; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; font-family: inherit;">--</div>
-          </div>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.8rem; color: #10b981;">🛡️ Stored permanently in backend/data/tata_trust_replies.json</span>
-          <span id="tataModalTotalBadge" style="font-size: 0.8rem; color: #f59e0b; background: rgba(245, 158, 11, 0.15); padding: 3px 8px; border-radius: 4px;">1 Stored Reply</span>
-        </div>
-      </div>
-      <div class="modal-footer" style="padding: 16px 20px; display: flex; justify-content: space-between; border-top: 1px solid rgba(245, 158, 11, 0.2); background: rgba(15, 23, 42, 0.9);">
-        <button type="button" id="tataAckBtn" class="btn-secondary-action" style="background: rgba(148, 163, 184, 0.15); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.3); padding: 8px 16px; border-radius: 6px; cursor: pointer;">
-          ✅ Acknowledge & Dismiss Popup
-        </button>
-        <a id="tataOpenGmailBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary-action" style="background: #f59e0b; color: #000; font-weight: 600; padding: 8px 18px; border-radius: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-          ✉️ Open in Gmail ↗
-        </a>
-      </div>
-    </div>
-  </div>
-  <!-- ===================== END TATA TRUST PRIORITY ALERT MODAL ===================== -->
 
   <main id="followUpsView" class="follow-ups-view hidden" aria-labelledby="followUpsHeading">
     <div class="workspace-page-heading">

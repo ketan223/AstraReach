@@ -13,7 +13,7 @@
 3. Double-click **Start.cmd**. Keep the terminal open while Docker downloads and builds the services. The first run needs internet and can take several minutes.
 4. The [dashboard](http://127.0.0.1:5000/) opens automatically. Follow [Personal setup](https://github.com/ketan223/AstraReach/blob/portable/README.md#personal-setup) before sending your first email.
 
-For future sessions, open Docker Desktop and double-click **Start.cmd** in the same folder. If the services are already running, open the dashboard directly. The [hiring email finder](http://127.0.0.1:15061/) runs alongside it.
+For future sessions, open Docker Desktop and double-click **Start.cmd** in the same folder. If the services are already running, open the dashboard directly. The [hiring email finder](http://127.0.0.1:5000/) runs alongside it.
 
 ### Clone with Git
 
